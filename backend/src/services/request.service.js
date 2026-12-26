@@ -76,16 +76,41 @@ export const rejectRequestService = async (userId, senderId) => {
   return checkRequest;
 };
 
-export const getAllSentRequestsService = async(userId) =>{
-    const requests = await Request.find({
-      sender:userId
-    });
-    return requests;
-}
+export const getAllRequestsService = async(userId) =>{
+   const requests = await Request.find({
+    $or:[
+      {
+        sender:userId
+      },
+      {
+        recipient:userId
+      }
+    ]
+   }).populate("sender","username email").populate("recipient","username email").lean();
 
-export const getAllReceivedRequestsService = async(userId) =>{
-    const requests = await Request.find({
-      recipient:userId
-    });
-    return requests;
+   let sentRequests = [];
+   let receivedRequests = [];
+
+   for(const request of requests){
+    if(request.sender._id.toString() === userId.toString()){
+      sentRequests.push({
+        userId:request.recipient._id,
+        username:request.recipient.username,
+        email:request.recipient.email
+      })
+    }
+    else{
+      receivedRequests.push({
+        userId:request.sender._id,
+        username:request.sender.username,
+        email:request.sender.email
+      })
+    }
+   }
+
+   return {
+    sentRequests , receivedRequests
+   }
+   
+
 }

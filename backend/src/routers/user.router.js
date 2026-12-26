@@ -12,8 +12,8 @@ const userRouter = express.Router();
 userRouter.post("/register", rateLimiter("user-register", 60, 5), validate(registerUserValidator), asyncHandler(registerUser));
 userRouter.post("/login", rateLimiter("user-login", 15, 5), validate(loginValidator), asyncHandler(login));
 userRouter.get("/", authenticate, rateLimiter("users-list", 1, 60), requireAdmin, asyncHandler(getUsers));
-userRouter.get("/:username",rateLimiter("user-list",1,100),validate(usernameValidator,"params"),asyncHandler(getUsersByUsername))
 userRouter.get("/me", authenticate, rateLimiter("user-me", 1, 60), asyncHandler(me));
+userRouter.get("/:username",rateLimiter("user-list",1,100),authenticate,validate(usernameValidator,"params"),asyncHandler(getUsersByUsername))
 
 export default userRouter;
 

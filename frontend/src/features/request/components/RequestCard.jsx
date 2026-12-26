@@ -1,15 +1,15 @@
 function RequestCard({ request, direction = "sent" }) {
-  const person = direction === "sent" ? request.recipient : request.sender;
-  
+  if (!request) {
+    return null;
+  }
 
   return (
     <article>
       <p>
-        Request {relationship} <span>{personLabel}</span>
+        {direction === "sent" ? "Sent to" : "Received from"}:{" "}
+        <strong>{request.username}</strong>
       </p>
-      <p>
-        Status: {request.status}
-      </p>
+      {request.email && <p>Email: {request.email}</p>}
     </article>
   );
 }

@@ -13,8 +13,7 @@ import {
   createRequest,
   acceptRequest,
   rejectRequest,
-  getAllSentRequests,
-  getAllReceivedRequests,
+  getAllRequests,
 } from "../controllers/request.controller.js";
 
 const requestRouter = express.Router();
@@ -44,16 +43,5 @@ requestRouter.delete(
   asyncHandler(rejectRequest),
 );
 
-requestRouter.get(
-  "/sent",
-  authenticate,
-  rateLimiter("request-sent", 1, 100),
-  asyncHandler(getAllSentRequests),
-);
-requestRouter.get(
-  "/received",
-  authenticate,
-  rateLimiter("request-received", 1, 100),
-  asyncHandler(getAllReceivedRequests),
-);
+requestRouter.get("/",authenticate,asyncHandler(getAllRequests));
 export default requestRouter;

@@ -5,22 +5,26 @@ import { useEffect, useState } from "react";
 
 function RequestList() {
   const {
-    handleGetSentRequests,
-    handleGetReceivedRequest,
+    handleGetRequests,
     loading,
     error,
   } = useGetRequests();
-  const { sentRequests, receivedRequests } = useRequest();
+  const { requests } = useRequest();
   const [isSentRequest, setIsSentRequest] = useState(true);
 
   useEffect(() => {
-    void handleGetSentRequests();
-    void handleGetReceivedRequest();
-  }, [handleGetSentRequests, handleGetReceivedRequest]);
+    handleGetRequests();
+  }, [handleGetRequests]);
 
-  const requests = isSentRequest ? sentRequests : receivedRequests;
-
-  console.log(sentRequests)
+  const sentRequests = Array.isArray(requests?.sentRequests)
+    ? requests.sentRequests
+    : [];
+  const receivedRequests = Array.isArray(requests?.receivedRequests)
+    ? requests.receivedRequests
+    : [];
+  const visibleRequests = isSentRequest
+    ? sentRequests
+    : receivedRequests;
 
   return (
     <section>
@@ -44,15 +48,15 @@ function RequestList() {
 
       {loading && <p>Loading requests...</p>}
       {error && <p role="alert">{error}</p>}
-      {!loading && !error && requests.length === 0 && (
+      {!loading && !error && visibleRequests.length === 0 && (
         <p>
           No {isSentRequest ? "sent" : "received"} requests.
         </p>
       )}
       <div>
-        {requests.map((request) => (
+        {visibleRequests.map((request) => (
           <RequestCard
-            key={request._id}
+            key={request.userId}
             request={request}
             direction={isSentRequest ? "sent" : "received"}
           />

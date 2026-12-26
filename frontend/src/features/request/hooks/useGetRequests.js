@@ -4,35 +4,22 @@ import { useRequest } from "../../../context/RequestContext/useRequest.js";
 export function useGetRequests() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const { getSentRequests , getReceivedRequests } = useRequest();
+  const { getRequests } = useRequest();
 
-  const handleGetSentRequests = useCallback(async () => {
+  const handleGetRequests = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      await getSentRequests();
+      await getRequests();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(err instanceof Error ? err.message : "Unable to load requests");
     } finally {
       setLoading(false);
     }
-  }, [getSentRequests]);
-
-  const handleGetReceivedRequest = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      await getReceivedRequests();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [getReceivedRequests]);
+  }, [getRequests]);
 
   return {
-    handleGetSentRequests,
-    handleGetReceivedRequest,
+    handleGetRequests,
     loading,
     error,
   };

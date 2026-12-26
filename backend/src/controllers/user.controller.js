@@ -28,7 +28,7 @@ export const getUsers = async(req,res) =>{
 }
 
 export const getUsersByUsername = async(req ,res) =>{
-    const response = await getUsersByUsernameService(req.params.username);
+    const response = await getUsersByUsernameService(req.user._id ,req.params.username);
     res.status(200).json({
         message:"users fetched successfully",
         success:true,

@@ -4,11 +4,7 @@ export const requestService = {
     create: (recipient) =>
         apiRequest.post(`/request/create/${recipient}`, { status: "pending" }),
 
-    getAllSent: () =>
-        apiRequest.get("/request/sent"),
-
-    getAllReceived: () =>
-        apiRequest.get("/request/received"),
+    allRequest: () => apiRequest.get(`/request`),
 
     accept: (sender) =>
         apiRequest.post(`/request/accept/${sender}`),

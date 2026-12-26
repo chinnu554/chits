@@ -3,39 +3,20 @@ import { useCallback, useMemo, useState } from "react";
 import { requestService } from "../../features/request/services/requestService.js";
 
 export function RequestProvider({ children }) {
-  const [sentRequests, setSentRequests] = useState([]);
-  const [receivedRequests, setReceivedRequests] = useState([]);
+  const [requests, setRequests] = useState({
+    sentRequests: [],
+    receivedRequests: [],
+  });
   const [loading, setLoading] = useState(false);
 
-  const getSentRequests = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await requestService.getAllSent();
-      if (!Array.isArray(response?.data)) {
-        throw new Error("Unable to load sent requests");
-      }
-      setSentRequests(response.data);
-    } finally {
-      setLoading(false);
+  const getRequests = useCallback(async () => {
+    const response = await requestService.allRequest();
+    const allRequests = response?.data;
+    if (allRequests) {
+      setRequests(allRequests);
     }
+    return allRequests;
   }, []);
-
-  const getReceivedRequests = useCallback(async ()=>{
-    setLoading(true);
-    try{
-      const response = await requestService.getAllReceived();
-      if(!Array.isArray(response?.data)){
-        throw new Error("Unable to load received data");
-      }
-      setReceivedRequests(response.data);
-    }
-    catch(err){
-      throw err;
-    }
-    finally{
-      setLoading(false);
-    }
-  },[])
 
   const createRequest = useCallback(async (userId) => {
     setLoading(true);
@@ -45,25 +26,40 @@ export function RequestProvider({ children }) {
       if (!request) {
         throw new Error("Unable to create request");
       }
-      setSentRequests((current) => [...current, request]);
+      await getRequests();
       return request;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getRequests]);
+
+  const acceptRequest = useCallback(async(userId) => {
+    setLoading(true);
+    try{
+      const response = await requestService.accept(userId);
+      const request = response?.data;
+      if(!request){
+        throw new Error("Unable to accept request");
+      }
+      return request
+    }
+    catch(err){
+      throw err;
+    }
+    finally{
+      setLoading(false);
+    }
+  },[])
 
   const value = useMemo(
     () => ({
-      sentRequests,
-      setSentRequests,
-      getSentRequests,
-      getReceivedRequests,
-      receivedRequests,
-      setReceivedRequests,
-      loading,
+      getRequests,
       createRequest,
+      acceptRequest,
+      requests,
+      loading,
     }),
-    [sentRequests, getSentRequests, receivedRequests, loading, createRequest , getReceivedRequests],
+    [getRequests, createRequest, requests, loading],
   );
 
   return (
